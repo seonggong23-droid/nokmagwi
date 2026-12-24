@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>녹마귀</title>
 <meta name="description" content="눈이 흐린 아기 까마귀가 까마귀 친구들을 찾아다닙니다.">
 <meta property="og:type" content="website">
@@ -129,9 +129,10 @@ button:focus-visible{outline:calc(var(--u)*2) solid var(--k);outline-offset:var(
 #pad{position:absolute;right:14px;bottom:18px;display:none;grid-template-columns:1fr 1fr;gap:10px}
 #pad button{width:72px;height:72px;border-radius:50%;touch-action:none;padding:0}
 #pad #bJump{grid-column:2}#pad #bCall{grid-row:1;grid-column:2}
-@media(pointer:coarse){#pad{display:grid}#cap{bottom:calc(var(--u)*10 + 170px)}#gauge:not(.top){bottom:calc(var(--u)*10 + 175px)}#gauge.top{top:calc(var(--u)*50)}#card~#cap{z-index:1}}
-@media(max-width:560px){#line{flex-wrap:wrap}#obj{order:9;flex:0 0 100%;box-sizing:border-box;padding-bottom:calc(var(--u)*3)}#obj:empty{display:none}#cnt{margin-right:auto}#gauge.top{top:calc(var(--u)*88);left:50%;right:auto;transform:translateX(-50%)}#title{align-items:flex-end;justify-content:center;padding:0 12px 5vh}#cap{padding:calc(var(--u)*12) calc(var(--u)*13)}#slots i{width:calc(var(--u)*30);height:calc(var(--u)*30)}#slots img{width:calc(var(--u)*28);height:calc(var(--u)*28)}}
-@media(prefers-reduced-motion:reduce){#cap::after,#bub::after{animation:none}}
+.touch #pad{display:grid}.touch #cap{bottom:calc(var(--u)*10 + 170px)}.touch #gauge:not(.top){bottom:calc(var(--u)*10 + 175px)}.touch #gauge.top{top:calc(var(--u)*50)}.touch #card~#cap{z-index:1}
+@media(max-width:560px){#line{flex-wrap:wrap}#obj{order:9;flex:0 0 100%;box-sizing:border-box;padding-bottom:calc(var(--u)*3)}#obj:empty{display:none}#cnt{margin-right:auto}#gauge.top,.touch #gauge.top{top:calc(var(--u)*88);left:50%;right:auto;transform:translateX(-50%)}#title{align-items:flex-end;justify-content:center;padding:0 12px 5vh}#cap{padding:calc(var(--u)*12) calc(var(--u)*13)}#slots i{width:calc(var(--u)*30);height:calc(var(--u)*30)}#slots img{width:calc(var(--u)*28);height:calc(var(--u)*28)}}
+.touch #pad button:not(.hot):not(:active){background:var(--p);color:var(--k)}#pad .hot{animation:hot .9s steps(1) infinite}@keyframes hot{0%{background:var(--k);color:var(--p)}50%{background:var(--p);color:var(--k)}}
+@media(prefers-reduced-motion:reduce){#pad .hot{animation:none;background:var(--k);color:var(--p)}#cap::after,#bub::after{animation:none}}
 </style>
 </head>
 <body>
@@ -207,8 +208,9 @@ const K='#17171a',D='#4b4b50',M='#87878b',L='#bcbcbe',P='#f4f4f2',INK='#0d0d0f';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a);
 const V=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z);
-const coarse=matchMedia('(pointer:coarse)').matches;
-const KEY=coarse?{act:'쪼기',call:'울기',jump:'파닥'}:{act:'E',call:'Q',jump:'스페이스'};
+let coarse=false;const KEY={act:'E',call:'Q',jump:'스페이스'};
+function touchy(){if(coarse)return;coarse=true;Object.assign(KEY,{act:'쪼기',call:'울기',jump:'파닥'});document.documentElement.classList.add('touch')}
+if(matchMedia('(pointer:coarse)').matches)touchy();addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touchy()},true);
 
 // 저장: 이 브라우저에만 남음
 const SAVE='nokmagwi-1';
@@ -739,12 +741,12 @@ function mood(dt){tod+=clamp(md.tod-tod,-dt*.35,dt*.35);const b=sc.background;if
 /* ═════════ 13. 화면 위 글자 ═════════ */
 function counts(){$('cnt').innerHTML=(sv.tw.length?`<span>가지 ${sv.tw.length}/${twigs.length}</span>`:'')+(sv.sh.length?`<span>반짝 ${sv.sh.length}/12</span>`:'');if(ch===6)goal()}
 function slots(){$('slots').hidden=ch<6;$('slots').innerHTML=FR.map(k=>`<i class="box"><img src="${icons[k+(has[k]?1:0)]}" alt="${FN[k]} ${has[k]?'데려옴':'아직'}"></i>`).join('')}
-const pq=V();function pin(v,e,dy=0,m=56,t=70){const w=innerWidth,h=innerHeight;pq.copy(v).project(cam);const back=pq.z>1;let x=(back?-pq.x:pq.x)*.5+.5,y=back?.92:-pq.y*.5+.5;if(back)x=x<.5?Math.min(x,.08):Math.max(x,.92);e.style.left=clamp(x*w,m,w-m)+'px';e.style.top=clamp(y*h+dy,t,h-(coarse&&clamp(x*w,m,w-m)+m>w-172?200:30))+'px';return !back}
+const PADS=[['bAct','act'],['bJump','jump'],['bCall','call']],pq=V();function pin(v,e,dy=0,m=56,t=70){const w=innerWidth,h=innerHeight;pq.copy(v).project(cam);const back=pq.z>1;let x=(back?-pq.x:pq.x)*.5+.5,y=back?.92:-pq.y*.5+.5;if(back)x=x<.5?Math.min(x,.08):Math.max(x,.92);e.style.left=clamp(x*w,m,w-m)+'px';e.style.top=clamp(y*h+dy,t,h-(coarse&&clamp(x*w,m,w-m)+m>w-172?200:30))+'px';return !back}
 function ui(dt){$('pad').hidden=stage==='title'||!!nm;
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.l-=dt;f.p.y+=dt*.5;const ok=pin(f.p,f.e,0,f.w);f.e.style.visibility=ok||f.edge?'visible':'hidden';if(f.l<=0){f.e.remove();fxs.splice(i,1)}}
   if(dlg){const d=dlg,e=d.k==='say'?$('bub'):$('cap');e.hidden=false;d.at+=dt;const n=Math.min(d.t.length,d.at*34|0);if(n!==d.n){d.n=n;e.textContent=d.t.slice(0,n);if(n%2&&!calm)S.blip()}e.classList.toggle('full',n>=d.t.length);e.classList.toggle('auto',!!d.auto);if(d.auto&&d.at>d.auto+(d.at>90?0:0)&&n>=d.t.length)next();if(dlg&&d.k==='say'){if(!$('card').hidden||p.hide){e.style.left='50%';e.style.top=innerHeight-(coarse?200:50)+'px'}else pin(above(1.75),e,0,e.offsetWidth/2+6)}}
   const tg=$('tag');if(hint&&!dlg){tg.hidden=false;tg.textContent=(hint[2]?'':KEY.act+' ')+hint[1];const hw=tg.offsetWidth/2+4,th=tg.offsetHeight+4,s=$('slots').lastElementChild?.getBoundingClientRect();pin(hint[0],tg,0,hw,Math.max(70,$('line').offsetHeight+th));if(s?.width&&parseFloat(tg.style.left)-hw<s.right)tg.style.top=Math.max(parseFloat(tg.style.top),s.bottom+th)+'px'}else tg.hidden=true;
-  if(cueO){cueO.d-=dt;if(cueO.done())cueO=null}{const e=$('cue'),on=!!cueO&&cueO.d<0&&!dlg&&stage!=='title';if(on){e.textContent=cueO.t;e.hidden=false;pin(above(p.down?-.2:-.35),e,14,e.offsetWidth/2+8)}else e.hidden=true}
+  if(cueO){cueO.d-=dt;if(cueO.done())cueO=null}{const e=$('cue'),on=!!cueO&&cueO.d<0&&!dlg&&stage!=='title';if(on){e.textContent=cueO.t;e.hidden=false;pin(above(p.down?1.75:-.35),e,14,e.offsetWidth/2+8)}else e.hidden=true;for(const[i,k]of PADS)$(i).classList.toggle('hot',on&&cueO.t===KEY[k])}
   const pp=$('pips'),air=stage!=='title'&&!p.g&&!rail&&!lock&&!p.ride&&!p.soar&&!calm;pp.hidden=!air;if(air){const n=maxFl();if(pp.n!==n+'/'+p.fl){pp.n=n+'/'+p.fl;pp.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<p.fl?'on':''}"></i>`).join('')}pin(above(-.35),pp)}
   if(gz){$('gauge').hidden=!gz.top&&dlg?.k==='nar';if(gz.v!=null)$('gFill').style.width=clamp(gz.v,0,1)*100+'%';if(gz.mark!=null)$('gMark').style.left=`calc(${gz.mark*100}% - var(--u)*2)`}
 }
@@ -832,7 +834,7 @@ async function chFall(){
   haze();reply=null;p.canCall=0;S.thud();shake=.4;black(1);blv=1;await wait(2.1);dropAll(fam);rail=null;stage='free';
   const wa=Math.atan2(STC[0]-12,STC[1]-13);put(12,13,wa);p.down=true;eyeV=.95;Object.assign(md,{eye:.35,fog:[7,29]});sc.fog.near=2;sc.fog.far=9;breeze(.028);
   {poseCrow();const f=crow.o.getWorldDirection(V()),a=Math.atan2(f.x,f.z)+.55;camS={p:V(p.x+Math.sin(a)*3.7,p.y+.7,p.z+Math.cos(a)*3.7),t:V(p.x,p.y+1.25,p.z),k:1}}setObj('일어나기');black(0);
-  let kicks=0;cue(coarse?'파닥':'스페이스',()=>kicks>0,4);const off=tick(()=>{if(hit.jump){kicks++;p.kick=.55;S.flap();snowS(.7)}});await until(()=>kicks>2);off();await wait(.35);
+  let kicks=0;cue(coarse?'파닥':'스페이스',()=>kicks>2,2.5);const off=tick(()=>{if(Object.values(hit).some(v=>v)){kicks++;p.kick=.55;S.flap();snowS(.7)}});await until(()=>kicks>2);off();await wait(.35);
   p.down=false;p.vy=5;p.g=false;p.wt=.3;S.flap();await wait(1);camS={p:V(p.x-Math.sin(wa)*7.5,p.y+3.4,p.z-Math.cos(wa)*7.5),t:V(p.x,p.y+1.2,p.z),k:.035};await wait(1.6);camS=null;
   // 3. 혼자 걷고, 혼자 욺
   const x0=p.x,z0=p.z;setObj('엄마와 형들 찾기');lock=false;cue(coarse?'왼쪽을 끌어 걷기':'W A S D',()=>!near(x0,z0,1.2),2.2);await until(()=>!near(x0,z0,5)&&p.g);
@@ -1245,7 +1247,7 @@ addEventListener('keyup',e=>{const k=MAP[e.code];if(k)rel(k)});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 let drag=null,sp=null;
-cv.addEventListener('pointerdown',e=>{if(!inGame())return;audio();cv.focus({preventScroll:true});if(dlg&&!dlg.auto){next();return}if(nm){nmPoint(e,true);return}
+cv.addEventListener('pointerdown',e=>{if(!inGame())return;audio();cv.focus({preventScroll:true});if(dlg&&!dlg.auto){next();return}if(nm){nmPoint(e,true);return}hit.tap=1;
   if(e.pointerType!=='mouse'&&e.clientX<innerWidth*.45){sp={id:e.pointerId,x:e.clientX,y:e.clientY};$('stick').hidden=false;$('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px'}else drag={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(nm)return nmPoint(e,false);
   if(sp?.id===e.pointerId){let x=(e.clientX-sp.x)/48,y=(e.clientY-sp.y)/48;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;$('stick').firstChild.style.transform=`translate(${x*36}px,${y*36}px)`}
@@ -1253,7 +1255,7 @@ cv.addEventListener('pointermove',e=>{if(nm)return nmPoint(e,false);
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(sp?.id===e.pointerId){sp=null;stick.x=stick.y=0;$('stick').hidden=true;$('stick').firstChild.style.transform=''}if(drag?.id===e.pointerId)drag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(nm){nm.ry+=Math.sign(e.deltaY)*.26;return}dist=clamp(dist+e.deltaY*.008,4.5,17)},{passive:false});
 for(const i of['card','cap','bub'])$(i).addEventListener('pointerdown',()=>{audio();next()});
-for(const[i,k]of[['bAct','act'],['bJump','jump'],['bCall','call']]){const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>rel(k))}
+for(const[i,k]of PADS){const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>rel(k))}
 $('bMenu').onclick=pauseMenu;$('bMap').onclick=()=>mapMenu();$('shut').onclick=shutMenu;$('veil').onclick=e=>{if(e.target===$('veil'))closeMenu()};
 
 /* ═════════ 29. 켜기 ═════════ */
