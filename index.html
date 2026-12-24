@@ -669,7 +669,7 @@ function move(dt){
   if(!trail.length||Math.hypot(p.x-trail[0].x,p.z-trail[0].z)>.3){trail.unshift({x:p.x,z:p.z,y:p.y,r:p.ride});if(trail.length>60)trail.pop()}
 }
 // 까악 하고 울면 소리가 퍼지고, 닿은 것들이 소리로 대답함
-function call(){if(callCD>0)return;callCD=1.5;calls++;S.caw();p.wt=.2;rest=Math.min(rest,4);sfx(calm?'까악':'까악!',above(1.5),calm?0:1,calm?1:.7);sonar.r=0;sonar.on=1;sonar.p.copy(above(.5));echoes.forEach(e=>e.hit=0);illus.forEach(m=>m.hit=0);twigs.forEach(q=>q.hit=0);shinies.forEach(q=>q.hit=0);reply&&reply();stoneTalk()}
+function call(){if(callCD>0)return;callCD=1.5;calls++;S.caw();p.wt=.2;rest=Math.min(rest,4);CT=0;sfx(calm?'까악':'까악!',above(1.5),calm?0:1,calm?1:.7);sonar.r=0;sonar.on=1;sonar.p.copy(above(.5));echoes.forEach(e=>e.hit=0);illus.forEach(m=>m.hit=0);twigs.forEach(q=>q.hit=0);shinies.forEach(q=>q.hit=0);reply&&reply();stoneTalk()}
 // 아무도 없을 때: 제 목소리만 두 번 작아지며 돌아옴
 function echoBack(){const a=yaw+Math.PI;[[.55,10,.35,.062,1500,'까악…'],[1.25,17,-.2,.026,950,'까…']].forEach(([t,d,o,v,cut,s])=>after(t,()=>{afar('caw',v,.96,cut);sfx(s,V(p.x+Math.sin(a+o)*d,p.y+2.6+d*.12,p.z+Math.cos(a+o)*d),0,1.5)}))}
 function hear(dt){if(!sonar.on)return;const o=sonar.r;sonar.r+=dt*(24+sonar.r*.5);if(sonar.r>78){sonar.on=0;return}
@@ -758,7 +758,7 @@ function interact(){hint=null;if(lock||busy||nm)return;hint=tip;let b=null,bd=9;
   if(b){const q=b.at();hint=[V(q.x,q.y+(b.up||2.3),q.z),typeof b.label==='function'?b.label():b.label]}
   if(hit.act){hit.act=0;p.pk=.22;if(!b){if(p.g){S.knock();peck()}return}const q=b.at();if(b.face!==0)p.a=dirTo(q.x,q.z);busy=1;const id=sid;lock=b.free?lock:true;Promise.resolve(b.go()).then(()=>{if(id===sid){busy=0;if(!b.free&&!b.keepLock)lock=false}})}}
 let gdT=3,gdO='';
-function guide(dt){if(!coarse||!calm||lock||dlg||rail||CT>12)return;if(gdO!==obj){gdO=obj;gdT=3}if((gdT-=dt)>0)return;gdT=5;let q=null,t='';
+function guide(dt){if(!coarse||!calm||lock||dlg||rail||CT>46)return;if(gdO!==obj){gdO=obj;gdT=3}if((gdT-=dt)>0)return;gdT=5;let q=null,t='';
   if(obj==='발자국 따라가기'){t='까악…';q=[...STC,2.4]}
   else if(obj==='나뭇가지 세 개 줍기'){let b=1e9;for(const w of twigs){const d=Math.hypot(w.x-p.x,w.z-p.z);if(!w.got&&w.o.visible&&!w.ride&&d<b){b=d;q=[w.x,w.z,1.3,.9]}}t='나뭇가지'}
   else if(obj==='큰 나무 밑에 나뭇가지 깔기'){t='큰 나무';q=[...NEST,2.6]}
@@ -1244,7 +1244,7 @@ function mapMenu(back){openMenu('지도','<canvas id="mapc"></canvas>',1,back);c
 /* ═════════ 26.5 덤: 가만히 있을 때, 깜짝 요소, 크리스마스 ═════════ */
 // 12월 24일과 25일, 또는 주소 끝에 #xmas를 붙였을 때
 const XMAS=location.hash==='#xmas'||(d=>d.getMonth()===11&&(d.getDate()===24||d.getDate()===25))(new Date());
-let CT=0,orb=0,shellK=0,zzT=0,bye1=0; // CT: 스스로 멈춰 쉰 시간. orb: 쉬는 동안 카메라가 앞으로 돌아간 만큼
+let ctO='',CT=0,orb=0,shellK=0,zzT=0,bye1=0; // CT: 스스로 멈춰 쉰 시간. orb: 쉬는 동안 카메라가 앞으로 돌아간 만큼
 const snowFam=[],holes=[];
 const cosyOK=()=>stage==='free'&&!lock&&!busy&&!nm&&!gz&&!rail&&!p.root&&!p.slow&&!p.hide&&!p.ride&&!p.down&&storm<=0&&!(p.on&&boats.some(b=>b.q===p.on));
 const onSnow=()=>p.g&&!p.on&&p.mat==='snow'&&!deep(p.x,p.z);
@@ -1285,11 +1285,13 @@ function eggs(dt){
   if(worm.t>0){worm.t-=dt;const k=sm(2.6,2.3,worm.t)*sm(0,.22,worm.t);worm.position.y=worm.y0-1.1*(1-k);worm.rotation.z=Math.sin(clock*9)*.16;worm.scale.y=1+Math.sin(clock*13)*.06;if(worm.t<=0){worm.visible=false;S.tick();sfx('쏙!',V(worm.position.x,worm.y0+.5,worm.position.z),0,.8);snowS(.6)}}
   if(stHop>0){const m=trickOf('stone')[0];stHop-=dt*1.9;const a=Math.max(0,stHop);m.real.position.y=Math.sin(Math.PI*a)*.62;m.real.rotation.z=0;if(stHop<=0){m.real.position.y=0;S.thud(.8);snowS(1);shake=.12;for(const[x,z]of STONE)puff(x,ground(x,z),z,4,.8);sfx('통!',V(STC[0],ground(...STC)+2.2,STC[1]),1,1.1);after(.9,()=>dlg||lock||say(cured?'…방금 뛰었지?':'형?!',1.7))}}
   // 가만히 쉬기
-  const ok=cosyOK()&&p.g&&axis()[2]<.1&&p.pk<=0&&!(dlg&&!dlg.auto),bag=withBag();
+  // 할 일이 바뀌거나 눈보라가 치면 처음부터 다시 셈. 앞의 두 장에서 이야기가 흐르는 동안에는 세지 않음
+  if(ctO!==obj||gale>.6){ctO=obj;CT=0}
+  const ok=!(calm&&(!obj||gale>.6))&&cosyOK()&&p.g&&axis()[2]<.1&&p.pk<=0&&!(dlg&&!dlg.auto),bag=withBag();
   if(ok)CT+=dt;else{if(shellK>.12){puff(p.x,p.y+.2,p.z,6+shellK*14|0,1.1);S.rustle(.6);snowS(1.2,.8);sfx('파사삭!',above(1.7),0,.9)}shellK=0;CT=0}
   if(ok&&onLand()&&!bag){const k=sm(28,50,CT);if(k>=1&&shellK<1){sfx('소복…',above(1.8),0,1.6);S.rustle(.2)}shellK=k}
   shell.visible=shellK>.03;if(shell.visible)shell.scale.set(.86+.14*shellK,shellK,.86+.14*shellK);
-  if(camHold<=0||!ok){const t=ok&&CT>(snooze()&&bag?13:26)&&!camS?Math.atan2(Math.sin(p.a+.5-yaw),Math.cos(p.a+.5-yaw)):0;orb+=(t-orb)*(1-Math.exp(-dt*(t?.55:7)))}
+  if(camHold<=0||!ok){const t=ok&&CT>(snooze()&&bag?16:46)&&!camS?Math.atan2(Math.sin(p.a+.5-yaw),Math.cos(p.a+.5-yaw)):0;orb+=(t-orb)*(1-Math.exp(-dt*(t?.55:7)))}
   if(ok&&onLand()){if(snowFam.length&&!near(snowFam[0].cx,snowFam[0].cz,1.2)&&CT>FAMT[0]-.2&&!near(snowFam[0].cx,snowFam[0].cz,9))dropFam();
     const i=snowFam.length;if(i<5&&CT>FAMT[i]&&(!i||near(snowFam[0].cx,snowFam[0].cz,1.2))){const[s,f]=FAMAT[i],ca=Math.cos(p.a),sa=Math.sin(p.a),[x,z]=clr(p.x+ca*s+sa*f,p.z-sa*s+ca*f,.6),o=snowCrow(i);o.position.set(x,ground(x,z)-.06,z);o.rotation.y=p.a+(i===4?-.12:-s*.09);o.scale.setScalar(.001);sc.add(o);snowFam.push({o,t:0,s:FAMS[i],cx:p.x,cz:p.z});S.rustle(.35);snowS(.8);puff(x,ground(x,z),z,5,.8);sfx('소복',V(x,ground(x,z)+1.7*FAMS[i],z),0,1.4);
       if(!dlg){if(i===0)after(1.4,()=>dlg||lock||say(cured?'어, 눈사람이네!':'형…?',2));if(i===4)after(1.6,()=>dlg||lock||say(cured?'우리 식구랑 똑같다!':'…엄마?',2.2))}}}
