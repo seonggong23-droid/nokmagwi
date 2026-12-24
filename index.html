@@ -426,7 +426,7 @@ const rt=new T3.WebGLRenderTarget(64,64,{minFilter:T3.NearestFilter,magFilter:T3
 // son, sr, sk: 까악 하고 울었을 때 퍼지는 소리의 자리, 크기, 세기
 const post=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:new T3.Vector2(640,400)},ss:{value:2},off:{value:new T3.Vector2()},fog:{value:new T3.Vector2(5,27)},eye:{value:0},tn:{value:new T3.Vector2(1,1)},son:{value:V()},sr:{value:0},sk:{value:0}},
 vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-fragmentShader:`uniform sampler2D tC,tD;uniform vec2 res,off,fog,tn;uniform float ss,eye,sr,sk;uniform vec3 son;
+fragmentShader:`uniform highp sampler2D tC,tD;uniform vec2 res,off,fog,tn;uniform float ss,eye,sr,sk;uniform vec3 son;
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 float bayer(vec2 a){return b2(a*.25)*.0625+b2(a*.5)*.25+b2(a)+.0078;}
 float inv(float z){return (330.-z*329.9)/33.;}
@@ -861,15 +861,16 @@ async function chFall(){
   const go5=tick(dt=>{d+=dt*2.7;fam.forEach((f,i)=>{const[x,z,a]=at(d-(i?1.7+i*1.1:0),i?(i%2?.45:-.45):0);f.o.position.x=x;f.o.position.z=z;f.o.rotation.y=a;f.o.visible=d-(i?1.7+i*1.1:0)>0});lay(d-1)});
   after(1.4,()=>{afar('mom',.1,.97,1500);sfx('까악…',mom.o.position.clone().add(V(0,3,0)),0,2.2,1)});after(3.4,()=>say('엄마?',1.6));
   await until(()=>d>W.len-9||d>30||near(...STC,8)||d>6&&fam.some(f=>near(f.o.position.x,f.o.position.z,4.6)));
-  Object.assign(md,{fog:[dist-.7,dist+1.5],k:3});gale=1.6;await wait(1.7);go5();lay(W.len);dropAll(fam);
+  Object.assign(md,{fog:[dist-.7,dist+1.5],k:3});gale=1.6;await wait(1.7);go5();{let e=0,b=1e9;for(let q=0;q<W.len;q+=.4){const[x,z]=at(q,0),n=Math.hypot(x-STC[0],z-STC[1]);if(n<b){b=n;e=q}}lay(e)}dropAll(fam);
   // 온통 하얀 동안, 돌멩이에 너무 가까우면 발자국 뒤쪽으로 물려 놓음
   if(near(...STC,11)){let s=0;while(s<W.len&&Math.hypot(at(s,0)[0]-STC[0],at(s,0)[1]-STC[1])>12.5)s+=.4;s=Math.max(0,s-.4);const[x,z]=at(s,1.6),dx=x-p.x,dz=z-p.z,y=ground(x,z)-p.y;p.x=x;p.z=z;p.y+=y;for(const v of[cp,ct]){v.x+=dx;v.y+=y;v.z+=dz}trail=[];tail()}
+  {const m=kinM.instanceMatrix.array;let b=1e9,k=0;for(let i=0;i<kinM.count;i++){const q=Math.hypot(m[i*16+12]-p.x,m[i*16+14]-p.z);if(q<b){b=q;k=i}}k=Math.max(0,k-3);if(k){m.copyWithin(0,k*16,kinM.count*16);kinM.count-=k;kinM.instanceMatrix.needsUpdate=true}}
   hideTrick('stone',false);turn('stone');await wait(1);gale=.25;breeze(.028);Object.assign(md,{fog:[8,27],eye:.35,k:.9});
   // 5. 발자국 끝에 보이는 넷
-  const[sx,sz]=STC,bro=trickOf('stone')[0];setObj('발자국 따라가기');let saw=0,far=14;
-  const trackT=tick(dt=>{far-=dt;if(far<0&&!near(sx,sz,16)){far=15;afar('mom',.05,.95,1100);sfx('까악…',V(sx,ground(sx,sz)+5,sz),0,2,1)}
+  const[sx,sz]=STC,bro=trickOf('stone')[0];setObj('발자국 따라가기');let saw=0,far=14,by=0,lost0=0;
+  const trackT=tick(dt=>{lost0+=dt;if(near(sx,sz,12))by+=dt;far-=dt;if(far<0&&!near(sx,sz,16)){far=15;afar('mom',.05,.95,1100);sfx('까악…',V(sx,ground(sx,sz)+5,sz),0,2,1)}
     if(!saw&&!dlg){for(let i=0;i<W.len;i+=1.2){const[x,z]=at(i,0);if(near(x,z,2.4)){saw=1;say('…발자국.',1.8);break}}}});
-  await until(()=>near(sx,sz,12)&&!bro.q);await say('형…?',1.5);await idle(()=>near(sx,sz,8),3);if(!near(sx,sz,4.5))say('형들이다!',1.6);await until(()=>near(sx,sz,4.3)&&p.g);trackT();setObj('');
+  await until(()=>near(sx,sz,12)&&(!bro.q||by>3)||lost0>45);if(near(sx,sz,12)){await say('형…?',1.5);await idle(()=>near(sx,sz,8),3);if(!near(sx,sz,4.5))say('형들이다!',1.6);await until(()=>p.g&&(near(sx,sz,4.3)||by>7||lost0>60))}trackT();setObj('');
   await wait(5);await say('벌써 가 버렸나 봐.',2.6);
   // 6. 바람을 타고 지나가는 친구
   await wait(2.2);await until(()=>p.g&&!dlg);await windFriend();
@@ -881,7 +882,7 @@ async function chFall(){
   p.tw=0;setObj('나뭇가지 세 개 줍기');calls=0;after(9,()=>{if(!p.tw)cue(coarse?'울기':'Q',()=>calls>0||p.tw>0,0)});
   spot('nest0',{at:()=>V(NEST[0],p.y,NEST[1]),r:3.2,label:'나뭇가지 깔기',ok:()=>p.tw>0,go:async()=>{p.tw--;laid++;if(laid>2){sv.q.nest=1;keep()}nestBuild();S.rustle(.7);wood();await wait(.45)}});
   await until(()=>p.tw>0);dusk=1.15;await wait(.7);await say('저 나무 밑이면 덜 춥겠다.',2.6);
-  const lead2=tick(()=>{dusk=1.15+.2*Math.min(3,laid+(p.tw||0));setObj(laid+p.tw>2?'큰 나무 밑에 나뭇가지 깔기':'나뭇가지 세 개 줍기')});let lost=0;const nag=tick(dt=>{if(laid+p.tw>2&&!near(...NEST,6)&&(lost+=dt)>22){lost=-20;say('…나무 밑으로 가자.',2)}});
+  const lead2=tick(()=>{dusk=1.15+.2*Math.min(3,laid+(p.tw||0));const lay3=laid+p.tw>2;setObj(lay3?'큰 나무 밑에 나뭇가지 깔기':'나뭇가지 세 개 줍기');if(coarse)$('obj').textContent=`${obj} (${lay3?laid:laid+(p.tw||0)}/3)`});let lost=0;const nag=tick(dt=>{if(laid+p.tw>2&&!near(...NEST,6)&&(lost+=dt)>22){lost=-20;say('…나무 밑으로 가자.',2)}});
   await until(()=>laid>2);lead2();nag();unspot('nest0');again();setObj('');lock=true;dusk=2;sink();md.tod=2;
   // 8. 첫날 밤. 첫 마디만 부르다 멈추는 노래
   const nx=NEST[0]+.1,nz=NEST[1]+.5;p.a=dirTo(nx,nz);p.vy=4.6;p.g=false;S.jump();const hop=tick(dt=>{const k=1-Math.exp(-dt*5);p.x=lerp(p.x,nx,k);p.z=lerp(p.z,nz,k)});await wait(1.2);hop();p.x=nx;p.z=nz;p.a=.8;p.nap=1;rest=4;p.canCall=1;reply=echoBack;
