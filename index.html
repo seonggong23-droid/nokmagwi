@@ -317,6 +317,8 @@ class Build{constructor(){this.p=[];this.n=[];this.c=[]}
 const B=()=>new Build();
 function sign(txt,w,h,bg,fg){const c=document.createElement('canvas');c.height=128;c.width=Math.round(128*w/h);const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,128);g.fillStyle=fg;g.font='700 108px Galmuri11,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,c.width/2,68,c.width-20);const t=new T3.CanvasTexture(c);t.anisotropy=4;return new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:t}))}
 
+function board(lines,w,h,bg,fg){const k=150,c=document.createElement('canvas');c.width=w*k|0;c.height=h*k|0;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(10,10,c.width-20,c.height-20);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';for(const[t,y,z]of lines){g.font=`700 ${z*k|0}px Galmuri11,sans-serif`;g.fillText(t,c.width/2,y*k,c.width-44)}const t=new T3.CanvasTexture(c);t.anisotropy=4;return new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:t}))}
+
 /* ═════════ 3. 모형 ═════════ */
 function crowModel(){ // 앞쪽 +z
   const o=new T3.Group(),b=B();b.put('i2',K,0,0,0,.52,.5,.52,0,0,0);b.put('box',K,0,-.18,-.52,.2,.07,.26,-.45);
@@ -522,7 +524,8 @@ function world(){
   // 선착장과 매표소
   {const b=B();b.put('box',L,28.7,.3,-21,3.4,.22,12.4);for(let i=0;i<12;i++)b.put('box',M,28.7,.42,-15.6-i,3.4,.02,.05);for(const z of[-16,-21,-26.6])for(const x of[27.2,30.2])b.limb(V(x,-3,z),V(x,1.3,z),.17,.17,K,6);plat(28.7,-21,.42,1.7,6.2,0,'wood',{safe:1});
     const[hx,hz]=HUT;b.put('box',P,hx,1.7,hz,4.4,3.1,3.4);b.put('box',K,hx,3.4,hz,5.2,.3,4.2);b.put('box',P,hx,3.62,hz,5.1,.16,4.1);b.put('box',K,hx-.9,1.8,hz+1.72,1.6,1.1,.1);b.put('box',K,hx+1.3,1.3,hz+1.72,1.05,2,.08);b.put('box',D,hx-3.4,.95,hz+.6,1.3,1.2,1.3);boxes.push([hx-2.2,hz-1.7,hx+2.2,hz+1.7,3.4],[hx-4.05,hz-.05,hx-2.75,hz+1.25,1.5]);plat(hx,hz,3.7,2.6,2.1,0,'snow');plat(hx-3.4,hz+.6,1.55,.65,.65);
-    sc.add(b.mesh());const s=sign('오리배 타는 곳',3.8,.62,INK,P);s.position.set(hx,2.85,hz+1.74);sc.add(s);
+    sc.add(b.mesh());const s=sign('오리배 타는 곳',3.8,.62,INK,P);s.position.set(hx,2.85,hz+1.74);sc.add(s);const s2=sign('관리소장 임도건',2.1,.42,INK,P);s2.position.set(hx-.9,.92,hz+1.76);sc.add(s2);
+    {const x=23,z=-10.4,y=ground(x,z),q=B();for(const a of[-1.5,1.5])q.limb(V(a,-.6,0),V(a,3.4,0),.09,.08,K,5);q.put('box',K,0,2.25,-.05,3.26,2.16,.08);q.put('box',P,0,3.42,0,3.5,.16,.44);const o=q.mesh(),t=board([['오리배 관리소장',.34,.36],['임도건',.93,.7],['지붕에 올라가지 마세요',1.65,.26]],3.1,2,P,INK);t.position.set(0,2.25,.01);o.add(t);add(o,x,z,.55,y);for(const a of[-1.5,0,1.5])col(x+a*Math.cos(.55),z-a*Math.sin(.55),.3,y+3)}
     const kb=B();SH.key[1](kb);hutKey=add(kb.mesh(),hx+1,hz-.8,0,3.95)}
   [[3,8.5,0,.085],[7,8.5,3.1,.085],[13,12.4,1.4,-.07],[31,12.4,4.5,-.07],[25,4.2,2,.11]].forEach(([n,r,a,v])=>{const o=swanModel(n),b={n,r,a0:a,a,v,o};sc.add(o);b.q=plat(0,0,WATER+2.3,.95,1.8);const h=B();for(const s of[-1,1])for(const z of[-1.1,.9])if(rnd()<.8){h.put('i1',P,s*.98,1.45,z,.2,.25,.24);h.put('i1',K,s*.9,1.62,z,.24,.18,.26)}b.ppl=h.mesh();o.add(b.ppl);boats.push(b);b.m=mis(o,()=>[b.o.position.x,WATER,b.o.position.z],1.5,17,3)});
   // 시내
@@ -534,8 +537,13 @@ function world(){
     for(const x of[18.2,31,42.4]){b.limb(V(x,.2,43.4),V(x,6,43.4),.11,.08,K,5);b.limb(V(x,6,43.4),V(x,6.2,42.1),.08,.06,K,4);b.put(new T3.ConeGeometry(.5,.4,6),K,x,6.1,42);col(x,43.4,.3,5.8);lamps.push([x,6.3,42]);plat(x,42.3,6.34,.6,.9,0,'stone')}
     // 지붕으로 올라가는 상자와 차양
     b.put('box',D,39.2,.72,44.7,1.5,1.1,1.4);b.put('box',M,40.9,1.35,44.6,1.5,2.4,1.5);b.put('box',K,36.4,4.35,45.2,6.6,.16,1.5);boxes.push([38.45,44,39.95,45.4,1.2],[40.15,43.85,41.65,45.35,2.5]);plat(39.2,44.7,1.27,.75,.7);plat(40.9,44.6,2.55,.75,.75);plat(36.4,45.1,4.44,3.3,.85);
+    // 오곡이네 치킨집, 개비스 카페
+    b.put('box',P,7.2,1.75,45.95,3.4,1.9,.12);b.put('box',INK,3.9,1.3,45.95,1.4,2.6,.12);b.put('box',P,3.9,1.75,45.88,.9,1,.06);
+    b.limb(V(9.1,4.1,46),V(9.1,4.1,44.6),.05,.05,K,4);b.limb(V(9.1,4.1,44.8),V(9.1,3.75,44.8),.03,.03,K,3);b.put('i1',M,9.1,3.15,44.8,.42,.56,.42,0,0,.35);b.limb(V(8.95,2.85,44.8),V(8.62,2.2,44.8),.1,.08,P,6);for(const q of[-.1,.1])b.put('i0',P,8.58+q,2.12+q*.3,44.8,.12);
+    b.put('box',INK,46.6,1.75,45.95,3.6,1.9,.12);b.put('box',P,46.6,1.75,45.88,.12,1.9,.06);b.put('box',K,43.2,1.3,45.95,1.4,2.6,.12);b.put('box',P,43.2,1.75,45.88,.9,1,.06);
+    b.limb(V(48.7,4.1,46),V(48.7,4.1,44.6),.05,.05,K,4);b.put(new T3.CylinderGeometry(.5,.38,.72,9),P,48.7,3.2,44.8);b.put(new T3.CylinderGeometry(.42,.42,.04,9),INK,48.7,3.57,44.8);b.put(new T3.TorusGeometry(.2,.06,4,8),P,49.22,3.22,44.8);b.limb(V(48.7,4.1,44.8),V(48.7,3.6,44.8),.025,.025,K,3);
     sc.add(b.mesh(toonT));const pl=(t,w,h,bg,fg,x,y,z)=>{const s=sign(t,w,h,bg,fg);s.position.set(x,y,z);s.rotation.y=Math.PI;sc.add(s)};
-    pl('남·여 가발',7,1.5,INK,P,24.8,5.95,45.9);pl('가발전문',5.4,1.05,P,INK,24.8,.75,45.94);pl('동물병원',6.4,1.2,INK,P,35.6,5.4,45.9);pl('치킨',3.4,1,INK,P,6,3.4,45.9);pl('전당포',4,1,P,INK,14.5,3.4,45.9);pl('문구',3,1,INK,P,45,3.4,45.9);pl('세탁',3,1,P,INK,54,3.4,45.9);
+    pl('남·여 가발',7,1.5,INK,P,24.8,5.95,45.9);pl('가발전문',4.8,1.05,P,INK,27.6,.75,45.94);pl('문의 ☎) 707-0101',4.3,.56,P,INK,22.3,.66,45.94);pl('나나네 미용 가발',6.2,.76,P,INK,24.8,4.5,45.86);pl('최잠도 동물병원',7.9,1.2,INK,P,35.6,5.4,45.9);pl('안과',2.2,.86,P,INK,34,2.75,45.84);pl('오곡이네 치킨집',6.2,1,P,INK,5.6,3.5,45.9);pl('전당포',4,1,P,INK,14.5,3.4,45.9);pl('개비스 카페',5.4,1.05,INK,P,45,3.5,45.9);pl('문구',2.8,1,INK,P,52.3,3.4,45.9);pl('세탁',2.8,1,P,INK,55.7,3.4,45.9);
     for(let i=0;i<8;i++){const x=20.9+(i%4)*2.6,y=i<4?1.42:3.12,h=headModel(),wg=wigModel();h.position.set(x,y,46.9);h.rotation.y=Math.PI;wg.position.y=.5;wg.scale.setScalar(.92);h.add(wg);h.scale.setScalar(i<4?1.15:1);sc.add(h);if(i%2===(i<4?0:1))mis(wg,()=>[x,y+.55,46.9],.62,7.5,4)}
     const gl=new T3.Mesh(new T3.PlaneGeometry(10.4,3.7),new T3.MeshBasicMaterial({color:P,opacity:.14,...GLASS}));gl.position.set(24.8,3.1,46);gl.rotation.y=Math.PI;sc.add(gl);
     for(const x of[21.8,27]){const s=new T3.Mesh(new T3.PlaneGeometry(.5,4.4),new T3.MeshBasicMaterial({color:P,opacity:.42,...GLASS}));s.position.set(x,3.1,45.97);s.rotation.set(0,Math.PI,.5);s.scale.y=.86;sc.add(s)}}
