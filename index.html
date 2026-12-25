@@ -774,7 +774,7 @@ function interact(){hint=null;if(lock||busy||nm)return;hint=tip;let b=null,bd=9;
   if(b){const q=b.at();hint=[V(q.x,q.y+(b.up||2.3),q.z),typeof b.label==='function'?b.label():b.label]}
   if(hit.act){hit.act=0;p.pk=.22;if(!b){if(p.g){S.knock();peck()}return}const q=b.at();if(b.face!==0)p.a=dirTo(q.x,q.z);busy=1;const id=sid;lock=b.free?lock:true;Promise.resolve(b.go()).then(()=>{if(id===sid){busy=0;if(!b.free&&!b.keepLock)lock=false}})}}
 let gdT=3,gdO='';
-function guide(dt){if(!coarse||!calm||lock||dlg||rail||CT>46)return;if(gdO!==obj){gdO=obj;gdT=3}if((gdT-=dt)>0)return;gdT=5;let q=null,t='';
+function guide(dt){if(!calm||lock||dlg||rail||CT>46)return;if(gdO!==obj){gdO=obj;gdT=3}if((gdT-=dt)>0)return;gdT=5;let q=null,t='';
   if(obj==='발자국 따라가기'){t='까악…';q=[...STC,2.4]}
   else if(obj==='나뭇가지 세 개 줍기'){let b=1e9;for(const w of twigs){const d=Math.hypot(w.x-p.x,w.z-p.z);if(!w.got&&w.o.visible&&!w.ride&&d<b){b=d;q=[w.x,w.z,1.3,.9]}}t='나뭇가지'}
   else if(obj==='큰 나무 밑에 나뭇가지 깔기'){t='큰 나무';q=[...NEST,2.6]}
