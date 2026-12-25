@@ -1,0 +1,17 @@
+{
+  "name": "녹마귀",
+  "short_name": "녹마귀",
+  "description": "눈이 흐린 아기 까마귀가 까마귀 친구들을 찾아다닙니다.",
+  "lang": "ko",
+  "id": "/nokmagwi/",
+  "start_url": "/nokmagwi/",
+  "scope": "/nokmagwi/",
+  "display": "standalone",
+  "background_color": "#e9f1ea",
+  "theme_color": "#e9f1ea",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

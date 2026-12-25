@@ -13,6 +13,13 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e9f1ea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="녹마귀">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="개인작 만화 녹마귀를 옮긴 로우폴리 3D 게임입니다. 눈이 흐린 아기 까마귀가 비닐봉지, 솟대, 오리배, 가발을 까마귀 친구로 알고 찾아다니고, 다시 데려와 둥지를 짓습니다. 1980년대 매킨토시처럼 흑백 1비트로 그립니다.">
 <style>
 @font-face{font-family:Galmuri11;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2) format("woff2");font-display:swap}
@@ -129,7 +136,7 @@ button:focus-visible{outline:calc(var(--u)*2) solid var(--k);outline-offset:var(
 #pad{position:absolute;right:14px;bottom:18px;display:none;grid-template-columns:1fr 1fr;gap:10px}
 #pad button{width:72px;height:72px;border-radius:50%;touch-action:none;padding:0}
 #pad #bJump{grid-column:2}#pad #bCall{grid-row:1;grid-column:2}
-.touch #pad{display:grid}.touch #cap{bottom:calc(var(--u)*10 + 170px)}.touch #gauge:not(.top){bottom:calc(var(--u)*10 + 175px)}.touch #gauge.top{top:calc(var(--u)*50)}.touch #card~#cap{z-index:1}
+@media(display-mode:standalone){#pad{bottom:34px}}.touch #pad{display:grid}.touch #cap{bottom:calc(var(--u)*10 + 170px)}.touch #gauge:not(.top){bottom:calc(var(--u)*10 + 175px)}.touch #gauge.top{top:calc(var(--u)*50)}.touch #card~#cap{z-index:1}
 @media(max-width:560px){#line{flex-wrap:wrap}#obj{order:9;flex:0 0 100%;box-sizing:border-box;padding-bottom:calc(var(--u)*3)}#obj:empty{display:none}#cnt{margin-right:auto}#gauge.top,.touch #gauge.top{top:calc(var(--u)*88);left:50%;right:auto;transform:translateX(-50%)}#title{align-items:flex-end;justify-content:center;padding:0 12px 5vh}#cap{padding:calc(var(--u)*12) calc(var(--u)*13)}#slots i{width:calc(var(--u)*30);height:calc(var(--u)*30)}#slots img{width:calc(var(--u)*28);height:calc(var(--u)*28)}}
 .touch #pad button:not(.hot):not(:active){background:var(--p);color:var(--k)}html.touch #hud.calm #line{background:var(--p);border-bottom:var(--u) solid var(--k)}html.touch #hud.calm #obj{display:block}html.touch #hud.calm button{border-width:0 0 0 var(--u)}#pad .hot{animation:hot .9s steps(1) infinite}@keyframes hot{0%{background:var(--k);color:var(--p)}50%{background:var(--p);color:var(--k)}}
 @media(prefers-reduced-motion:reduce){#pad .hot{animation:none;background:var(--k);color:var(--p)}#cap::after,#bub::after{animation:none}}
